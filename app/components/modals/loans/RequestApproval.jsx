@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesApprovalRole } from "../../helpers/rolePermissions";
 import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { toast, ToastContainer } from "react-toastify";
@@ -41,10 +42,10 @@ const RequestApproval = ({ data, approvalId, approvalLevel, onClose }) => {
         if (approvalLevel === 'Chief Financial Officer') {
           return (
             item?.role?.name === 'Chief Financial Officer' ||
-            item?.role?.name === 'Finance Officer'
+            matchesApprovalRole(item?.role, "Finance Officer")
           );
         } else {
-          return item?.role?.name === approvalLevel;
+          return matchesApprovalRole(item?.role, approvalLevel);
         }
       });
   

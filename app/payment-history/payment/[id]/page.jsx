@@ -24,7 +24,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import dynamic from "next/dynamic";
 import { paymentHistoryAuthRoles } from "@/app/components/helpers/pageAuthRoles";
-import { hasCfoPermissions } from "@/app/components/helpers/rolePermissions";
+import { hasCfoPermissions, hasFinanceOfficerPermissions } from "@/app/components/helpers/rolePermissions";
 
 // import Viewer from "react-viewer";
 const Viewer = dynamic(
@@ -104,7 +104,7 @@ const PaymentPage = () => {
       userRole === "CTO" ||
       hasCfoPermissions(userRole) ||
       userRole === "Dir" ||
-      userRole === "FO" ||
+      hasFinanceOfficerPermissions(userRole) ||
       userRole === "System Admin"
     ) {
       setShowApprovalBtns(true);

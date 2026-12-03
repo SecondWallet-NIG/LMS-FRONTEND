@@ -1,13 +1,14 @@
+import { FINANCE_OFFICER_TAGS } from "./rolePermissions";
+
 //Dashboard Roles
 export const dashboardAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "ICO",
   "COF",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "LR0",
   "CTO",
   "HRM",
@@ -19,12 +20,11 @@ export const dashboardAuthRoles = [
 export const myTaskAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "ICO",
   "COF",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "LR0",
   "CTO",
   "HRM",
@@ -36,10 +36,9 @@ export const myTaskAuthRoles = [
 export const borrowersAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "ICO",
   "COF",
   "LR0",
@@ -54,7 +53,6 @@ export const createLoanAuthRoles = [
   "CTO",
   "CEO",
   "CFO",
-  "FCO",
   "Dir",
   "System Admin",
 ];
@@ -74,11 +72,10 @@ export const canCreateLoan = (roleTag, permissions = []) => {
 export const loanApplicationAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "ICO",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "COF",
   "LR0",
   "CTO",
@@ -90,12 +87,11 @@ export const loanApplicationAuthRoles = [
 export const loanDraftsAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "ICO",
   "COF",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "LR0",
   "CTO",
   "Dir",
@@ -106,12 +102,11 @@ export const loanDraftsAuthRoles = [
 export const disbursementAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "ICO",
   "COF",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "LR0",
   "CTO",
   "Dir",
@@ -122,9 +117,8 @@ export const disbursementAuthRoles = [
 export const repaymentAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "CAO",
   "ICO",
   "COF",
@@ -138,10 +132,9 @@ export const repaymentAuthRoles = [
 export const paymentHistoryAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "ICO",
   "COF",
   "CTO",
@@ -154,10 +147,9 @@ export const paymentHistoryAuthRoles = [
 export const reportAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "HRM",
   "CTO",
   "Dir",
@@ -168,7 +160,6 @@ export const reportAuthRoles = [
 export const plansAuthRoles = [
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "CTO",
@@ -180,7 +171,6 @@ export const plansAuthRoles = [
 export const expensesAuthRoles = [
   // "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "CTO",
@@ -194,7 +184,6 @@ export const expensesAuthRoles = [
 export const assetManagementAuthRoles = [
   // "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "HRM",
@@ -207,7 +196,6 @@ export const assetManagementAuthRoles = [
 // team management
 export const teamManagementAuthRoles = [
   "CFO",
-  "FCO",
   "CEO",
   "CTO",
   "Dir",
@@ -218,10 +206,9 @@ export const teamManagementAuthRoles = [
 // investors
 export const investorsAuthRoles = [
   "CFO",
-  "FCO",
   "CEO",
   "ICO",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "CTO",
   "Dir",
   "System Admin",
@@ -232,7 +219,6 @@ export const employeeDashboardAuthRoles = [
   "FDO",
   "LO",
   "CFO",
-  "FCO",
   "CEO",
   "CAO",
   "ICO",
@@ -240,7 +226,7 @@ export const employeeDashboardAuthRoles = [
   "GS",
   "CTO",
   "LR0",
-  "FO",
+  ...FINANCE_OFFICER_TAGS,
   "Dir",
   "OFA",
   "HRM",

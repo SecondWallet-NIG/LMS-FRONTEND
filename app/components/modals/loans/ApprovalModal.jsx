@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesApprovalRole } from "../../helpers/rolePermissions";
 import { useState, useEffect } from "react";
 import { AiOutlineClose, AiOutlineMail } from "react-icons/ai";
 import { FiUser } from "react-icons/fi";
@@ -46,7 +47,7 @@ const ApprovalModal = ({
 
   const modifyUsersToApprove = (user) => {
     if (Array.isArray(user)) {
-      const users = user.filter((item) => item?.role?.name === approvalLevel);
+      const users = user.filter((item) => matchesApprovalRole(item?.role, approvalLevel));
       setUsersToApprove(
         users.map((item) => ({
           label: item.firstName + " " + item.lastName,
