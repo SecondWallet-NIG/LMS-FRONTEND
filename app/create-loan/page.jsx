@@ -378,7 +378,12 @@ const CreateLoan = () => {
       if (e?.preventDefault) e.preventDefault();
       dispatch(calculateInterest(payload))
         .unwrap()
-        .then(() => {
+        .then((result) => {
+          if (payload.repaymentType === "interestServicing" && result.data?.installmentPayments) {
+            const count = result.data.installmentPayments.length;
+            setNoOfRepayment(count);
+            setFormData((previous) => ({ ...previous, numberOfRepayment: count }));
+          }
           setIsPreviewInterestOpen(true);
           setCurrentStep(2);
           setIsLoading(false);

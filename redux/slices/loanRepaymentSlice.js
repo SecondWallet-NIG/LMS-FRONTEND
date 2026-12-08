@@ -105,7 +105,7 @@ export const logRepaymentFunc = createAsyncThunk('loanApplication/repayment', as
 
 export const approveLoggedPayment = createAsyncThunk('loanApplication/repayment-approve', async ({ loanId, repaymentId }) => {
   try {
-    const response = await axios.get(`${API_URL}/repayment/approve/${loanId}/${repaymentId}`, {
+    const response = await axios.post(`${API_URL}/repayment/approve/${loanId}/${repaymentId}`, null, {
       headers: {
         Authorization: `Bearer ${user?.data?.token}`
       }
@@ -170,7 +170,7 @@ export const reapplyInstallmentAllocations = createAsyncThunk(
 
 export const declineLoggedPayment = createAsyncThunk('loanApplication/repayment-decline', async ({ loanId, repaymentId }) => {
   try {
-    const response = await axios.get(`${API_URL}/repayment/decline/${loanId}/${repaymentId}`, {
+    const response = await axios.post(`${API_URL}/repayment/decline/${loanId}/${repaymentId}`, null, {
       headers: {
         Authorization: `Bearer ${user?.data?.token}`
       }
