@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/app/components/shared/buttonComponent/Button";
 import InputField from "@/app/components/shared/input/InputField";
 import { getAllDepartments } from "@/redux/slices/hrmsSlice";
+import { interestServicingPermissions } from "@/app/components/helpers/interestServicingPermissions";
 import { teamManagementAuthRoles } from "@/app/components/helpers/pageAuthRoles";
 
 const AddRolePage = () => {
@@ -207,6 +208,16 @@ const AddRolePage = () => {
                 />
                 Delete
               </p>
+              {interestServicingPermissions.map(([permission, label]) => (
+                <label key={permission} className="flex gap-2">
+                  <input
+                    type="checkbox"
+                    checked={state.permissions.includes(permission)}
+                    onChange={() => handlePermission(permission)}
+                  />
+                  {label}
+                </label>
+              ))}
             </div>
           </div>
         </div>

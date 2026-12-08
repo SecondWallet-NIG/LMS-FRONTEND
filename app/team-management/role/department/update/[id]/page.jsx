@@ -11,6 +11,7 @@ import { useParams, useRouter } from "next/navigation";
 import Button from "@/app/components/shared/buttonComponent/Button";
 import InputField from "@/app/components/shared/input/InputField";
 import { getAllDepartments } from "@/redux/slices/hrmsSlice";
+import { interestServicingPermissions } from "@/app/components/helpers/interestServicingPermissions";
 import { teamManagementAuthRoles } from "@/app/components/helpers/pageAuthRoles";
 
 const UpdateDepartment = () => {
@@ -45,6 +46,7 @@ const UpdateDepartment = () => {
       const role = roles?.data.find((role) => role._id === id);
       setState((draft) => {
         draft.department = role?.department?._id;
+        draft.permissions = role?.permissions || [];
       });
       setRole({ name: role.name, tag: role.tag });
     }
@@ -74,6 +76,7 @@ const UpdateDepartment = () => {
     });
     const payload = {
       department: state.department,
+      permissions: state.permissions,
     };
 
     dispatch(updateRole({ payload, id }))
@@ -159,6 +162,28 @@ const UpdateDepartment = () => {
                 }
                 optionValue={state.departments}
               />
+            </div>
+          </div>
+          <div className="flex justify-between mt-6 gap-5">
+            <p className="w-1/4 font-semibold mr-2">Interest servicing</p>
+            <div className="w-3/4">
+              {interestServicingPermissions.map(([permission, label]) => (
+                <label key={permission} className="flex gap-2">
+                  <input
+                    type="checkbox"
+                    checked={state.permissions.includes(permission)}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setState((draft) => {
+                        draft.permissions = checked
+                          ? [...draft.permissions, permission]
+                          : draft.permissions.filter((value) => value !== permission);
+                      });
+                    }}
+                  />
+                  {label}
+                </label>
+              ))}
             </div>
           </div>
         </div>
