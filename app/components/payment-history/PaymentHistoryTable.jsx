@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { getPaymentOverpayment } from "@/app/components/helpers/paymentOverpayment";
 import ReusableDataTable from "../shared/tables/ReusableDataTable";
 import { formatDate } from "@/helpers";
 import { useDispatch } from "react-redux";
@@ -10,6 +11,16 @@ import {
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useRouter } from "next/navigation";
+
+function PaymentOverpayment({ payment }) {
+  const { amount, label } = getPaymentOverpayment(payment);
+  if (amount <= 0) return null;
+  return (
+    <div className="text-xs font-semibold text-swDarkRed pt-1">
+      {label} ₦ {amount.toLocaleString()}
+    </div>
+  );
+}
 
 const PaymentHistoryTable = () => {
   const dispatch = useDispatch();
@@ -89,11 +100,7 @@ const PaymentHistoryTable = () => {
           <div className="text-[14px] pt-2 font-[500] text-gray-700">
             ₦ {item?.amountLogged.toLocaleString()}
           </div>
-          {parseFloat(item?.excessAmount || 0) > 0.01 ? (
-            <div className="text-xs font-semibold text-swDarkRed pt-1">
-              Overpayment ₦ {parseFloat(item.excessAmount).toLocaleString()}
-            </div>
-          ) : null}
+          <PaymentOverpayment payment={item} />
         </div>
       ),
 

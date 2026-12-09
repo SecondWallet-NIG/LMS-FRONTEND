@@ -596,7 +596,7 @@ const CustomerRepayment = ({ loanId, status, repaymentType, data }) => {
                   parsedLogAmount > outstandingBalance + LOG_AMOUNT_EPS
                     ? `₦${outstandingBalance.toLocaleString()} closes the loan; ₦${(
                         parsedLogAmount - outstandingBalance
-                      ).toLocaleString()} will be recorded as overpayment.`
+                      ).toLocaleString()} is estimated overpayment. The final amount is confirmed during approval.`
                     : outstandingBalance > 0
                       ? `Amount due to close: ₦${outstandingBalance.toLocaleString()}. Extra above this is overpayment (not applied to the loan). Mid-loan extra below this reduces principal.`
                       : "Enter the amount received"

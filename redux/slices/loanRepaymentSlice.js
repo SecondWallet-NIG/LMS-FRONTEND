@@ -119,10 +119,10 @@ export const approveLoggedPayment = createAsyncThunk('loanApplication/repayment-
     }
     return { async: false, ...response.data };
   } catch (error) {
-    if (error.response.data.error) {
-      throw new Error(error.response.data.error)
-    }
-    else throw new Error("An error occured, please try again later")
+    throw new Error(
+      error.response?.data?.error ||
+      "Could not confirm approval. Check the payment status before retrying.",
+    );
   }
 });
 
