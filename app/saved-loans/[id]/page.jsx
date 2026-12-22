@@ -81,6 +81,7 @@ const SavedLoan = () => {
     assetType: null || "null",
     loanDurationMetrics: null,
     loanFrequencyType: null,
+    repaymentDay: "",
     interestType: null,
     applicationForm: null || "null",
     assetImages: null || "null",
@@ -280,6 +281,7 @@ const SavedLoan = () => {
         interestTypeId: formData.interestType,
         repaymentType: formData.repaymentType,
         loanFrequencyType: formData.loanFrequencyType,
+        repaymentDay: formData.repaymentDay || undefined,
         interestRate: formData.interestRate,
         startDate: "",
       };
@@ -366,6 +368,7 @@ const SavedLoan = () => {
     payload.append("assetType", formData.assetType);
     payload.append("loanDurationMetrics", formData.loanDurationMetrics);
     payload.append("loanFrequencyType", formData.loanFrequencyType);
+    if (formData.repaymentDay) payload.append("repaymentDay", formData.repaymentDay);
     payload.append("interestType", formData.interestType);
     payload.append("interestRate", formData.interestRate);
     payload.append("applicationForm", formData.applicationForm);
@@ -947,6 +950,22 @@ const SavedLoan = () => {
                     }}
                   />
                 </div>
+                {process.env.NEXT_PUBLIC_CALENDAR_REPAYMENT_SCHEDULES === "true" &&
+                  ["Monthly", "Quarterly"].includes(formData.loanFrequencyType) && (
+                    <label className="flex flex-col gap-2">
+                      Repayment day (optional)
+                      <input
+                        className="rounded border px-3 py-2"
+                        type="number"
+                        min={1}
+                        max={31}
+                        step={1}
+                        value={formData.repaymentDay ?? ""}
+                        onChange={(event) => setFormData(previous => ({ ...previous, repaymentDay: event.target.value }))}
+                      />
+                      <span className="text-xs">Defaults to the day of disbursement.</span>
+                    </label>
+                  )}
                 <div className="w-full sm:w-2/3">
                   <InputField
                     disabled={true}

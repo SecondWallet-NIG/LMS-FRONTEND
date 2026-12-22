@@ -15,10 +15,11 @@ import {
   getSingleRepayment,
 } from "@/redux/slices/repaymentHistorySlice";
 import { Button } from "@mui/material";
+import { getPaymentOverpayment } from "@/app/components/helpers/paymentOverpayment";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { IoMdClose } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { ToastContainer, toast } from "react-toastify";
@@ -36,6 +37,7 @@ const PaymentPage = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
   const [repaymentData, setRepaymentData] = useState(null);
+  const overpayment = getPaymentOverpayment(repaymentData?.result);
   const [openReceipt, setOpenReceipt] = useState(false);
   // const { data: repaymentData } = useSelector(
   //   (state) => state?.repaymentHistory
@@ -45,69 +47,90 @@ const PaymentPage = () => {
   const [disableApprovalBtn, setDisableApprovalBtn] = useState(false);
   const [userRole, setUserRole] = useState("");
   const [approvalJob, setApprovalJob] = useState(null);
-  const [approvalJobPollId, setApprovalJobPollId] = useState(null);
+  const [trackingJobId, setTrackingJobId] = useState(null);
+  const paymentActionsDisabled = repaymentData?.result?.status !== "New" ||
+    disableApprovalBtn || !!trackingJobId || approvalJob?.status === "interrupted";
 
-  const getRepayment = () => {
-    dispatch(getSingleRepayment(id))
-      .unwrap()
-      .then((res) => {
-        setRepaymentData(res);
-      })
-      .catch((err) => console.log(err));
-  };
+  const getRepayment = useCallback(async () => {
+    try {
+      const response = await dispatch(getSingleRepayment(id)).unwrap();
+      setRepaymentData(response);
+      return response;
+    } catch (error) {
+      console.error(error);
+      return null;
+    }
+  }, [dispatch, id]);
+
+  useEffect(() => {
+    let active = true;
+    setTrackingJobId(null);
+    setApprovalJob(null);
+    getRepayment().then(response => {
+      if (!active || !response?.approvalJob) return;
+      const job = response.approvalJob;
+      setApprovalJob(job);
+      if (job.status === "queued" || job.status === "running") {
+        setTrackingJobId(job.jobId);
+      }
+    });
+    return () => { active = false; };
+  }, [getRepayment]);
+
+  useEffect(() => {
+    if (!trackingJobId) return;
+    let active = true;
+    let timer;
+    let trackingFailures = 0;
+
+    async function checkApproval() {
+      try {
+        const job = await dispatch(getApprovalJobStatus({ jobId: trackingJobId })).unwrap();
+        if (!active) return;
+        trackingFailures = 0;
+        setApprovalJob(job);
+        if (job.status === "completed" || job.status === "failed" || job.status === "interrupted") {
+          setTrackingJobId(null);
+          setDisableApprovalBtn(false);
+          getRepayment();
+          if (job.status === "completed") toast.success("Payment approved and ledger rebuilt");
+          return;
+        }
+      } catch {
+        if (!active) return;
+        trackingFailures += 1;
+        if (trackingFailures === 3) {
+          toast.warning("Approval tracking was interrupted. The payment may still be processing.");
+        }
+      }
+      timer = setTimeout(checkApproval, trackingFailures >= 3 ? 10000 : 1500);
+    }
+
+    checkApproval();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [dispatch, getRepayment, trackingJobId]);
 
   const approvePayment = async (loanId, repaymentId) => {
     setDisableApprovalBtn(true);
-    dispatch(approveLoggedPayment({ loanId, repaymentId }))
-      .unwrap()
-      .then((res) => {
-        if (res?.async && res?.jobId) {
-          toast.info("Rebuilding ledger for backdated approval...");
-          setApprovalJob({ jobId: res.jobId, status: "queued", progress: { percent: 0 } });
-
-          const pollId = setInterval(() => {
-            dispatch(getApprovalJobStatus({ jobId: res.jobId }))
-              .unwrap()
-              .then((jobRes) => {
-                setApprovalJob(jobRes);
-                const status = jobRes?.status;
-                if (status === "completed") {
-                  clearInterval(pollId);
-                  setApprovalJobPollId(null);
-                  setDisableApprovalBtn(false);
-                  toast.success("Payment approved and ledger rebuilt");
-                  setApprovalJob(null);
-                  getRepayment();
-                }
-                if (status === "failed") {
-                  clearInterval(pollId);
-                  setApprovalJobPollId(null);
-                  setDisableApprovalBtn(false);
-                  toast.error(jobRes?.error || "Ledger rebuild failed");
-                }
-              })
-              .catch((err) => {
-                clearInterval(pollId);
-                setApprovalJobPollId(null);
-                setDisableApprovalBtn(false);
-                toast.error(err?.message || "Failed to track approval job");
-              });
-          }, 1500);
-
-          setApprovalJobPollId(pollId);
-          return;
-        }
-
-        toast.success("Payment approved");
-        setDisableApprovalBtn(false);
-        getRepayment();
-      })
-      .catch((err) => {
-        dispatch(getAllRepaymentHistory());
-        toast.error(err?.message);
-        setDisableApprovalBtn(false);
-        console.log(err);
-      });
+    try {
+      const response = await dispatch(approveLoggedPayment({ loanId, repaymentId })).unwrap();
+      if (response?.async && response.jobId) {
+        toast.info("Checking backdated payment approval...");
+        setApprovalJob({ jobId: response.jobId, status: "queued", progress: { percent: 0 } });
+        setTrackingJobId(response.jobId);
+        return;
+      }
+      toast.success("Payment approved");
+    } catch (error) {
+      dispatch(getAllRepaymentHistory());
+      toast.error(error?.message);
+    } finally {
+      setDisableApprovalBtn(false);
+      getRepayment();
+    }
   };
 
   const declinePayment = (loanId, repaymentId) => {
@@ -151,16 +174,7 @@ const PaymentPage = () => {
     if (_user) {
       setUserRole(_user?.data?.user?.role?.tag);
     }
-    getRepayment();
   }, []);
-
-  useEffect(() => {
-    return () => {
-      if (approvalJobPollId) {
-        clearInterval(approvalJobPollId);
-      }
-    };
-  }, [approvalJobPollId]);
 
   return (
     <DashboardLayout
@@ -169,7 +183,10 @@ const PaymentPage = () => {
       roles={paymentHistoryAuthRoles}
     >
       <ToastContainer />
-      {approvalJob?.jobId ? (
+      {approvalJob?.error && (
+        <p role="alert" className="m-5 rounded bg-red-50 p-3 text-red-700">{approvalJob.error}</p>
+      )}
+      {trackingJobId ? (
         <CenterModal open={true} setOpen={() => {}}>
           <div className="w-full max-w-md">
             <div className="flex items-start justify-between">
@@ -241,13 +258,7 @@ const PaymentPage = () => {
               <EditableButton
                 blueBtn={true}
                 label={"Approve"}
-                disabled={
-                  repaymentData?.result?.status !== "New"
-                    ? true
-                    : disableApprovalBtn
-                    ? true
-                    : false
-                }
+                disabled={paymentActionsDisabled}
                 onClick={() =>
                   approvePayment(
                     repaymentData?.result?.loanApplication?._id,
@@ -268,13 +279,7 @@ const PaymentPage = () => {
               <EditableButton
                 redBtn={true}
                 label={"Decline"}
-                disabled={
-                  repaymentData?.result?.status !== "New"
-                    ? true
-                    : disableApprovalBtn
-                    ? true
-                    : false
-                }
+                disabled={paymentActionsDisabled}
                 onClick={() =>
                   declinePayment(repaymentData?.result?.loanApplication._id, id)
                 }
@@ -296,14 +301,14 @@ const PaymentPage = () => {
             <p className="min-w-[15rem]  text-swBlue">Amount Logged</p>
             <p>₦ {repaymentData?.result?.amountLogged?.toLocaleString()}</p>
           </div>
-          {parseFloat(repaymentData?.result?.excessAmount || 0) > 0.01 ? (
+          {overpayment.amount > 0 && (
             <div className="flex">
-              <p className="min-w-[15rem] text-swDarkRed">Overpayment</p>
-              <p className="font-semibold text-swDarkRed">
-                ₦ {parseFloat(repaymentData.result.excessAmount).toLocaleString()}
+              <p className="min-w-[15rem] text-swDarkRed">
+                {overpayment.label}
               </p>
+              <p className="font-semibold text-swDarkRed">₦ {overpayment.amount.toLocaleString()}</p>
             </div>
-          ) : null}
+          )}
           <div className="flex">
             <p className="min-w-[15rem] text-swBlue">Date Logged</p>
             <p>{formatDate(repaymentData?.result?.createdAt?.slice(0, 10))}</p>
