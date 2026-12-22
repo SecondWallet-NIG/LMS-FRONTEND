@@ -33,10 +33,12 @@ jobs:
             echo "NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL }}" >> $GITHUB_ENV
             echo "NEXT_PUBLIC_PUSHER_CLUSTER=${{ secrets.NEXT_PUBLIC_PUSHER_CLUSTER }}" >> $GITHUB_ENV
             echo "NEXT_PUBLIC_PUSHER_KEY=${{ secrets.NEXT_PUBLIC_PUSHER_KEY }}" >> $GITHUB_ENV
+            echo "NEXT_PUBLIC_CALENDAR_REPAYMENT_SCHEDULES=${{ secrets.NEXT_PUBLIC_CALENDAR_REPAYMENT_SCHEDULES }}" >> $GITHUB_ENV
           else
             echo "NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_STAGING_API_URL }}" >> $GITHUB_ENV
             echo "NEXT_PUBLIC_PUSHER_CLUSTER=${{ secrets.NEXT_PUBLIC_STAGING_PUSHER_CLUSTER }}" >> $GITHUB_ENV
             echo "NEXT_PUBLIC_PUSHER_KEY=${{ secrets.NEXT_PUBLIC_STAGING_PUSHER_KEY }}" >> $GITHUB_ENV
+            echo "NEXT_PUBLIC_CALENDAR_REPAYMENT_SCHEDULES=${{ secrets.NEXT_PUBLIC_CALENDAR_REPAYMENT_SCHEDULES }}" >> $GITHUB_ENV
           fi
       - name: Build Docker image
         run: |
@@ -48,6 +50,7 @@ jobs:
             --build-arg NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
             --build-arg NEXT_PUBLIC_PUSHER_CLUSTER=$NEXT_PUBLIC_PUSHER_CLUSTER \
             --build-arg NEXT_PUBLIC_PUSHER_KEY=$NEXT_PUBLIC_PUSHER_KEY \
+            --build-arg NEXT_PUBLIC_CALENDAR_REPAYMENT_SCHEDULES=$NEXT_PUBLIC_CALENDAR_REPAYMENT_SCHEDULES \
             -t "$IMAGE_NAME_LC:$TAG" .
 
       - name: Push Docker image
